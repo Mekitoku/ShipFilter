@@ -24,5 +24,5 @@ Better Terminal has a similar mode in its block filter dropdown list. This plugi
     <Directory>ClientPlugin</Directory>
   </SourceDirectories>
 
-  <Commit>TODO-COMMIT</Commit>
+  <Commit>71e97a01ac658aadd26e6e86b802754a41d853ec</Commit>
 </PluginData>
