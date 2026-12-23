@@ -10,7 +10,7 @@ It adds a rocket button next to the eye button on the **Control Panel** tab of t
 ## Good to know
 
 - Ships docked by a connector are hidden.
-- Hidden blocks are removed from the selection, so they are not changed by accident.
+- Hidden blocks are removed from the selection, so they are not changed by accident. Only the blocks of a selected group stay selected.
 - A block group stays visible if at least one of its blocks belongs to the current ship. It still controls all of its blocks.
 - The setting is kept until the game is closed.
 - Client side only. Nothing is changed on the blocks or the server, and other players do not need the plugin.

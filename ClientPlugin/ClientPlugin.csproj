@@ -8,7 +8,7 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>ShipFilter</AssemblyName>
     <RootNamespace>ShipFilter</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
 

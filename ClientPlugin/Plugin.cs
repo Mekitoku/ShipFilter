@@ -48,6 +48,7 @@ namespace ShipFilter
 
         private readonly HashSet<MyCubeGrid> _shipGrids = new HashSet<MyCubeGrid>();
         private readonly List<MyGuiControlListbox.Item> _toHide = new List<MyGuiControlListbox.Item>();
+        private readonly HashSet<MyTerminalBlock> _selectedGroupBlocks = new HashSet<MyTerminalBlock>();
 
         public void Init(object gameInstance)
         {
@@ -233,30 +234,50 @@ namespace ShipFilter
                 if (item.Visible && !BelongsToShip(item.UserData))
                     _toHide.Add(item);
             }
-            if (_toHide.Count == 0)
-                return;
 
-            // Bulk mode, otherwise the list refreshes its scrollbar for each item.
-            bool selectionChanged = false;
-            bool wasBulk = list.IsInBulkInsert;
-            list.IsInBulkInsert = true;
-            try
+            if (_toHide.Count > 0)
             {
-                foreach (MyGuiControlListbox.Item item in _toHide)
+                // Bulk mode, otherwise the list refreshes its scrollbar for each item.
+                bool wasBulk = list.IsInBulkInsert;
+                list.IsInBulkInsert = true;
+                try
                 {
-                    item.Visible = false;
-                    selectionChanged |= list.SelectedItems.Remove(item);
+                    foreach (MyGuiControlListbox.Item item in _toHide)
+                        item.Visible = false;
+                }
+                finally
+                {
+                    list.IsInBulkInsert = wasBulk;
+                    _toHide.Clear();
                 }
             }
-            finally
+
+            // Also needed if nothing was hidden just now: the game can select blocks which are already hidden.
+            if (DeselectOtherShips(list.SelectedItems))
+                _selectionChanged.Invoke(panel, new object[] { list });
+        }
+
+        /// <summary>
+        /// Hidden blocks must not stay selected, they would be changed without the player noticing.
+        /// Blocks of a selected group are kept, because the group controls all of its blocks.
+        /// </summary>
+        private bool DeselectOtherShips(List<MyGuiControlListbox.Item> selected)
+        {
+            // Groups first, a group without any block on this ship must not keep its blocks selected.
+            int removed = selected.RemoveAll(item => item.UserData is MyBlockGroup && !BelongsToShip(item.UserData));
+
+            _selectedGroupBlocks.Clear();
+            foreach (MyGuiControlListbox.Item item in selected)
             {
-                list.IsInBulkInsert = wasBulk;
-                _toHide.Clear();
+                if (item.UserData is MyBlockGroup group &&
+                    _groupBlocksField.GetValue(group) is IEnumerable<MyTerminalBlock> blocks)
+                    _selectedGroupBlocks.UnionWith(blocks);
             }
 
-            // Hidden blocks must not stay selected, they would be changed without the player noticing.
-            if (selectionChanged)
-                _selectionChanged.Invoke(panel, new object[] { list });
+            removed += selected.RemoveAll(item => item.UserData is MyTerminalBlock block &&
+                                                  !BelongsToShip(block) && !_selectedGroupBlocks.Contains(block));
+            _selectedGroupBlocks.Clear();
+            return removed > 0;
         }
 
         /// <summary>
